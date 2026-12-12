@@ -1,0 +1,107 @@
+<!doctype html><html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cherry Studio 配置中转站：自定义服务商与模型添加</title>
+<meta name="description" content="Cherry Studio 怎么接 API 中转站：自定义服务商、API Host 与密钥填写、添加模型、连通性检查与常见报错，附分流建议。">
+<meta name="keywords" content="cherry studio 中转站,cherry studio 配置 api,cherry studio 自定义服务商,cherry studio 接中转,cherry studio api host">
+<link rel="canonical" href="https://kuku-momo.github.io/cherry-studio-relay/">
+<link rel="alternate" hreflang="zh-CN" href="https://kuku-momo.github.io/cherry-studio-relay/"><link rel="alternate" hreflang="x-default" href="https://kuku-momo.github.io/cherry-studio-relay/">
+<meta property="og:type" content="article"><meta property="og:title" content="Cherry Studio 配置中转站：自定义服务商与模型添加">
+<meta property="og:description" content="Cherry Studio 怎么接 API 中转站：自定义服务商、API Host 与密钥填写、添加模型、连通性检查与常见报错，附分流建议。"><meta property="og:url" content="https://kuku-momo.github.io/cherry-studio-relay/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%231f6feb'/><text x='50' y='68' font-size='52' text-anchor='middle' fill='white' font-family='sans-serif'>T</text></svg>">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Cherry Studio 接中转站：自定义服务商配置","description":"Cherry Studio 怎么接 API 中转站：自定义服务商、API Host 与密钥填写、添加模型、连通性检查与常见报错，附分流建议。","inLanguage":"zh-CN","mainEntityOfPage":"https://kuku-momo.github.io/cherry-studio-relay/","author":{"@type":"Organization","name":"TTapi"},"publisher":{"@context":"https://schema.org","@type":"Organization","name":"TTapi","url":"https://www.tt2066.top"},"datePublished":"2026-12-12","dateModified":"2026-12-12"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"TTapi","item":"https://kuku-momo.github.io/"},{"@type":"ListItem","position":2,"name":"Cherry Studio 配置","item":"https://kuku-momo.github.io/cherry-studio-relay/"}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"base_url 要不要带 /v1","acceptedAnswer":{"@type":"Answer","text":"OpenAI 兼容的客户端要带 /v1，Anthropic 协议的不带。填错会稳定 404。"}},{"@type":"Question","name":"提示词会被改写吗","acceptedAnswer":{"@type":"Answer","text":"不会。提示词原样透传上游，不过审、不改写、不塞回官方口径。"}}]}</script>
+<style>:root{--ink:#15202b;--mut:#5a6b7d;--line:#e2e8f0;--bg:#f7f9fc;--acc:#1f6feb}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.78 -apple-system,"Segoe UI","Microsoft YaHei",sans-serif}
+.wrap{max-width:840px;margin:0 auto;padding:0 22px 80px}
+header{background:#fff;border-bottom:1px solid var(--line);margin-bottom:28px}
+header .in{max-width:840px;margin:0 auto;padding:14px 22px;display:flex;gap:18px;align-items:center;font-size:14px}
+header a{color:var(--mut);text-decoration:none}header a:hover{color:var(--acc)}
+header .brand{font-weight:700;color:var(--ink);margin-right:auto}
+h1{font-size:30px;line-height:1.35;margin:26px 0 10px}
+h2{font-size:20px;margin:34px 0 10px;padding-top:16px;border-top:1px solid var(--line)}
+h3{font-size:16.5px;margin:22px 0 6px}
+p,li{color:#2b3a4a}li{margin:5px 0}ul,ol{margin:10px 0 10px 22px}
+.lead{font-size:17px;color:var(--mut);margin-bottom:22px}
+code{background:#eef2f7;border:1px solid #dde5ee;border-radius:5px;padding:1px 6px;font-size:14px}
+pre{background:#0f172a;color:#dbe6f5;padding:14px 16px;border-radius:9px;overflow:auto;font:13.5px/1.65 ui-monospace,Consolas,monospace}
+pre code{background:none;border:0;color:inherit;padding:0}
+table{border-collapse:collapse;width:100%;margin:14px 0;font-size:14.5px;background:#fff}
+th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+th{background:#eef3f9;font-weight:600}
+.cta{display:block;background:var(--acc);color:#fff;text-decoration:none;text-align:center;padding:13px;border-radius:10px;font-weight:600;margin:26px 0}
+.note{background:#fff;border:1px solid var(--line);border-left:3px solid var(--acc);border-radius:0 8px 8px 0;padding:12px 16px;margin:18px 0;font-size:15px}
+.related{background:#fff;border:1px solid var(--line);border-radius:10px;padding:16px 20px;margin:30px 0}
+.related h2{border:0;margin:0 0 8px;padding:0;font-size:16px}
+.related ul{margin:6px 0 0 20px}
+.tags{font-size:13.5px;color:var(--mut);margin-top:26px;line-height:2}
+footer{border-top:1px solid var(--line);margin-top:40px;padding-top:18px;font-size:13.5px;color:var(--mut)}
+a{color:var(--acc)}
+@media(max-width:640px){h1{font-size:24px}h2{font-size:18px}}</style></head><body>
+<header><div class="in"><a class="brand" href="https://kuku-momo.github.io/">TTapi 文档</a>
+<a href="https://ai.tt2066.top" rel="noopener">中转站</a><a href="https://kuku-momo.github.io/pojia-rates/">倍率表</a><a href="https://kuku-momo.github.io/relay-quickstart/">接入</a></div></header>
+<div class="wrap"><article>
+<h1>Cherry Studio 接中转站：自定义服务商配置</h1>
+
+<p class="lead">Cherry Studio 是桌面客户端，多模型并行、本地知识库、助手预设都在里面。接中转站走「自定义服务商」，一次配好所有模型，不用为每个模型改一次。</p>
+
+<h2>配置步骤</h2>
+<ol>
+<li>设置 → <strong>模型服务</strong> → 拉到最下面点 <strong>添加</strong></li>
+<li>类型选 <strong>OpenAI</strong>（兼容 OpenAI 协议）</li>
+<li>名称随便填，例如 <code>relay</code></li>
+<li><strong>API 地址</strong>填 <code>https://ai.tt2066.top/v1</code></li>
+<li><strong>API 密钥</strong>填中转站的 Key</li>
+<li>点 <strong>管理</strong>，把要用的模型名逐个加进去</li>
+<li>回上一页打开这个服务商的开关</li>
+</ol>
+<div class="note">地址末尾要带 <code>/v1</code>，不要带斜杠。写成 <code>https://ai.tt2066.top/v1/</code> 大多数情况没问题，但个别版本会拼出双斜杠。</div>
+
+<h2>模型要手动加</h2>
+<p>自定义服务商不会自动拉模型列表，加什么用什么。模型名照后台的模型列表抄，大小写和连字符都要一致。</p>
+<p>加完点模型右边的 <strong>检查</strong>，能出绿色对勾就是通的。红叉先看上一节对照表。</p>
+
+<h2>报错对照</h2>
+<table>
+<tr><th>现象</th><th>原因</th><th>处理</th></tr>
+<tr><td>检查不通过 / 404</td><td>地址少了 <code>/v1</code></td><td>补上，去掉尾部斜杠</td></tr>
+<tr><td>401 Unauthorized</td><td>Key 带空格或已删</td><td>重新复制，或重建 Key</td></tr>
+<tr><td>400 model not found</td><td>模型名拼错或不在分组</td><td>按后台列表改名</td></tr>
+<tr><td>一直转圈</td><td>走系统代理，代理把请求拦了</td><td>关掉系统代理再试</td></tr>
+<tr><td>429</td><td>批量并发太高</td><td>换稳定分组，或降并发</td></tr>
+</table>
+
+<h2>分流建议</h2>
+<p>Cherry Studio 常同时开好几个助手，容易撞限流。建议：</p>
+<ul>
+<li>对话用不降智/极速组（0.18–0.25×）</li>
+<li>长文写作、知识库问答用 0 注入或官 key 组（0.5× 起），保证原文不被改写</li>
+<li>批量试 prompt 才用混池特惠（0.13–0.16×）</li>
+</ul>
+
+<h2>知识库与向量模型</h2>
+<p>知识库依赖 embedding 模型，也要单独加一个 embedding 类型的服务商，地址同样带 <code>/v1</code>。文本模型配好不等于知识库能用，这一步漏了会一直报「向量化失败」。</p>
+
+<h2>常见问题</h2>
+<h3>能只配一个服务商跑多个模型吗</h3>
+<p>能，全加在同一个服务商下即可，Key 共用。</p>
+<h3>为什么检查通过但对话报错</h3>
+<p>检查只走到模型列表，不带真实对话参数。单独发一条最简单的消息测。</p>
+<h3>换机器要重配吗</h3>
+<p>要。配置存本地，用导出功能可以把服务商一起带走。</p>
+
+<p><a class="cta" href="https://ai.tt2066.top" rel="noopener">打开中转站 · 注册即开通</a></p>
+<div class="tags">#cherry studio 中转站 #cherry studio 配置 api #cherry studio 自定义服务商 #cherry studio 接中转 #cherry studio api host</div>
+</article>
+<div class="related"><h2>相关页面</h2><ul>
+<li><a href="https://kuku-momo.github.io/relay-quickstart/">API 中转站怎么接入（通用）</a></li>
+<li><a href="https://kuku-momo.github.io/relay-billing-guide/">中转站怎么计费</a></li>
+<li><a href="https://kuku-momo.github.io/pojia-rates/">分组倍率总表（43 组）</a></li>
+<li><a href="https://kuku-momo.github.io/ttapi/">破甲中转站总览</a></li>
+<li><a href="https://kuku-momo.github.io/pojia-models/">无审 / 满血 / 专线三条线</a></li>
+<li><a href="https://kuku-momo.github.io/gemini-relay-cn/">Gemini 中转站</a></li>
+</ul></div>
+<footer><p>官网 <a href="https://www.tt2066.top" rel="noopener">tt2066.top</a> · 模型站 <a href="https://ai.tt2066.top" rel="noopener">ai.tt2066.top</a> · 更新于 2026-12-12</p>
+<p>TG 通知 <a href="https://t.me/jisou52" rel="noopener">@jisou52</a> · 群组 <a href="https://t.me/ttpojia" rel="noopener">@ttpojia</a></p></footer>
+</div></body></html>
